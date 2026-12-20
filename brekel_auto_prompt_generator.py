@@ -1,6 +1,6 @@
 #
 # Brekel Auto Prompt Generator Node for ComfyUI
-# Version: 1.2.0
+# Version: 1.3.0
 #
 # Author: Brekel - https://brekel.com
 #
@@ -16,6 +16,10 @@
 #
 #
 # Release log:
+#
+# v1.3.0:
+# - 'Linked Prompt' mode, uses the text from the new 'linked_prompt' input (for example a Brekel Prompt Line Chooser)
+#   so one dropdown switches between a random prompt, a typed prompt and a prompt from another node
 #
 # v1.2.0:
 # - lines are picked from a shuffled order per file, with the seed control on 'increment' every line comes up once before any repeats
@@ -139,18 +143,21 @@ class BrekelAutoPromptGenerator:
                 "random_line_file4": (txt_file_options, {"default": "details.txt", "tooltip": f"File to pick a random line from. File must be in the 'ComfyUI/custom_nodes/ComfyUI-Brekel/{SUBFOLDER_NAME}' subfolder. If 'None' is selected, no line will be picked from this file."}),
                 "random_line_file5": (txt_file_options, {"None": "details.txt", "tooltip": f"File to pick a random line from. File must be in the 'ComfyUI/custom_nodes/ComfyUI-Brekel/{SUBFOLDER_NAME}' subfolder. If 'None' is selected, no line will be picked from this file."}),
                 "seed": ("INT", {"default": 0, "min": 0, "max": 0xFFFFFFFFFFFFFFF, "step": 1, "forceInput": False, "control_after_generate": True, "tooltip": "Picks the lines. Set the control to 'increment' to get every line once, in shuffled order, before any line repeats. 'randomize' can repeat a line soon after."}),
-                "mode": (["Random Prompt", "Static Prompt"], {"default": "Random Prompt", "tooltip": "Generate a random prompt or use the static"}),
-                "static_prompt": ("STRING", {"multiline": True, "default": "", "tooltip": "Static prompt to use when 'use_static_prompt' is set to 'true'. If empty, no static prompt will be used."}),
+                "mode": (["Random Prompt", "Static Prompt", "Linked Prompt"], {"default": "Random Prompt", "tooltip": "Random Prompt: random lines from the files. Static Prompt: the text typed in 'static_prompt'. Linked Prompt: the text from the 'linked_prompt' input."}),
+                "static_prompt": ("STRING", {"multiline": True, "default": "", "tooltip": "Prompt to use when mode is 'Static Prompt'."}),
                 "postfix": ("STRING", {"multiline": False, "default": "", "tooltip": "Postfix to append at the end of the prompt, for example to add your Lora trigger word(s)."}),
                 "delimiter": ("STRING", {"default": ", ", "tooltip": "Delimiter to use between items. Use '\\n' for a newline character."}),
                 "clean_whitespace": (["true", "false"], {"default": "true", "tooltip": "Remove leading and trailing whitespace from the final prompt"}),
+            },
+            "optional": {
+                "linked_prompt": ("STRING", {"forceInput": True, "tooltip": "Prompt to use when mode is 'Linked Prompt', for example from a Brekel Prompt Line Chooser."}),
             },
             "hidden": {
                 "unique_id": "UNIQUE_ID",
             },
         }
 
-    def brekel_generate_prompt(self, prefix, mode, random_line_file1, random_line_file2, random_line_file3, random_line_file4, random_line_file5, seed, static_prompt, postfix, delimiter, clean_whitespace, unique_id=None):
+    def brekel_generate_prompt(self, prefix, mode, random_line_file1, random_line_file2, random_line_file3, random_line_file4, random_line_file5, seed, static_prompt, postfix, delimiter, clean_whitespace, linked_prompt=None, unique_id=None):
         # Determine the effective delimiter (handle "\n" input as actual newline)
         effective_delimiter = delimiter
         if effective_delimiter == "\\n":
@@ -182,6 +189,10 @@ class BrekelAutoPromptGenerator:
 
             # Join non-empty random phrases with the effective delimiter
             core_content_derived = effective_delimiter.join(filter(None, random_phrases))
+        elif mode == "Linked Prompt":
+            if linked_prompt is None:
+                raise ValueError("Brekel Auto Prompt Generator: mode is 'Linked Prompt' but nothing is connected to 'linked_prompt'.")
+            core_content_derived = linked_prompt
         else:
             core_content_derived = static_prompt
 

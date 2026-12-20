@@ -134,8 +134,9 @@ It's a powerful tool for creating complex, semi-randomized prompts while still a
 | `prefix`              | STRING   | Text that will always appear at the beginning of the prompt.                                                     |
 | `random_line_file1-4` | Dropdown | Select a `.txt` file from the `auto_prompt_generator` folder. The node will pick one random line from this file. |
 | `seed`                | INT      | The seed used for choosing the random lines from the files. Each file is walked in its own shuffled order.       |
-| `mode`                | Dropdown | `Random Prompt`: Selects random lines from the files. `Static Prompt`: Uses the `use_static_prompt`.             |
+| `mode`                | Dropdown | `Random Prompt`: random lines from the files. `Static Prompt`: the text typed in `static_prompt`. `Linked Prompt`: the text from the `linked_prompt` input. |
 | `static_prompt`       | STRING   | A fixed prompt to use when `mode` is set to `Static Prompt`.                                                     |
+| `linked_prompt`       | STRING   | Optional input, used when `mode` is set to `Linked Prompt`, for example from a Brekel Prompt Line Chooser.       |
 | `postfix`             | STRING   | Text that will always appear at the end of the prompt.                                                           |
 | `delimiter`           | STRING   | The character(s) used to join the different prompt parts (e.g., ", " or "\n" for a newline).                     |
 | `clean_whitespace`    | Dropdown | `true`: Removes any leading/trailing whitespace from the final prompt.                                           |
